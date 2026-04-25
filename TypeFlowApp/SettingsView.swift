@@ -4,6 +4,7 @@ struct SettingsView: View {
     @State private var apiKey = ""
     @State private var modelName = ""
     @State private var optionalTone = ""
+    @State private var temperature = KeyboardSettings.default.temperature
     @State private var savedMessage = ""
 
     private let store = SharedSettingsStore.shared
@@ -16,9 +17,27 @@ struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    TextField("Model", text: $modelName)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                    Picker("Model", selection: $modelName) {
+                        ForEach(AppConfig.availableModels) { model in
+                            Text(model.displayName).tag(model.id)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Creativity")
+                            Spacer()
+                            Text(String(format: "%.2f", temperature))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+
+                        Slider(value: $temperature, in: 0.0...1.0, step: 0.05)
+
+                        Text("Lower is steadier and faster; higher is more creative.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
 
                     TextField("Optional tone or use case", text: $optionalTone, axis: .vertical)
                         .lineLimit(2...4)
@@ -60,13 +79,15 @@ struct SettingsView: View {
         apiKey = settings.apiKey
         modelName = settings.modelName
         optionalTone = settings.optionalTone
+        temperature = settings.temperature
     }
 
     private func save() {
         let settings = KeyboardSettings(
             apiKey: apiKey.trimmingCharacters(in: .whitespacesAndNewlines),
-            modelName: modelName.trimmingCharacters(in: .whitespacesAndNewlines),
-            optionalTone: optionalTone.trimmingCharacters(in: .whitespacesAndNewlines)
+            modelName: modelName,
+            optionalTone: optionalTone.trimmingCharacters(in: .whitespacesAndNewlines),
+            temperature: temperature
         )
         store.save(settings)
         savedMessage = "Saved for the keyboard extension."

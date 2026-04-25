@@ -42,6 +42,8 @@ final class KeyboardViewController: UIInputViewController {
     private let rootStack = UIStackView()
     private let suggestionContainer = UIView()
     private let suggestionStack = UIStackView()
+    private let toneContainer = UIView()
+    private let toneStack = UIStackView()
     private let statusContainer = UIView()
     private let statusLabel = UILabel()
     private let keyboardRowsStack = UIStackView()
@@ -51,6 +53,9 @@ final class KeyboardViewController: UIInputViewController {
     private var currentMode: KeyboardMode = .letters
     private var isShiftEnabled = true
     private var lastRenderedWidth: CGFloat = 0
+    private var selectedToneID = "auto" {
+        didSet { reloadToneButtons() }
+    }
 
     private var suggestions: [String] = [] {
         didSet { reloadSuggestions() }
@@ -65,6 +70,12 @@ final class KeyboardViewController: UIInputViewController {
     private var suggestionsCache: [String: [String]] = [:]
     private var lastRequestedContext = ""
     private var lastObservedContext = ""
+    private var currentSuggestionContext = ""
+    private var suggestionHistory: [String] = []
+    private var currentSuggestionIndex = 0
+    private var prefetchedSuggestion: String?
+    private var pendingAdvanceToPrefetch = false
+    private var prefetchTask: Task<Void, Never>?
     private var deleteRepeatTimer: Timer?
     private var deleteHoldStartTime: Date?
     private weak var deleteButton: UIButton?
@@ -130,6 +141,30 @@ final class KeyboardViewController: UIInputViewController {
             suggestionStack.bottomAnchor.constraint(equalTo: suggestionContainer.bottomAnchor)
         ])
 
+        let swipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleSuggestionSwipe(_:)))
+        swipeLeft.direction = .left
+        suggestionContainer.addGestureRecognizer(swipeLeft)
+
+        let swipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleSuggestionSwipe(_:)))
+        swipeRight.direction = .right
+        suggestionContainer.addGestureRecognizer(swipeRight)
+
+        toneContainer.backgroundColor = .clear
+        toneStack.axis = .horizontal
+        toneStack.spacing = 6
+        toneStack.alignment = .fill
+        toneStack.distribution = .fillEqually
+        toneStack.translatesAutoresizingMaskIntoConstraints = false
+        toneContainer.addSubview(toneStack)
+
+        NSLayoutConstraint.activate([
+            toneStack.leadingAnchor.constraint(equalTo: toneContainer.leadingAnchor),
+            toneStack.trailingAnchor.constraint(equalTo: toneContainer.trailingAnchor),
+            toneStack.topAnchor.constraint(equalTo: toneContainer.topAnchor),
+            toneStack.bottomAnchor.constraint(equalTo: toneContainer.bottomAnchor),
+            toneContainer.heightAnchor.constraint(equalToConstant: 30)
+        ])
+
         statusContainer.backgroundColor = UIColor.white.withAlphaComponent(0.92)
         statusContainer.layer.cornerRadius = 12
         statusContainer.isHidden = true
@@ -151,6 +186,7 @@ final class KeyboardViewController: UIInputViewController {
         keyboardRowsStack.spacing = 8
 
         rootStack.addArrangedSubview(suggestionContainer)
+        rootStack.addArrangedSubview(toneContainer)
         rootStack.addArrangedSubview(statusContainer)
         rootStack.addArrangedSubview(keyboardRowsStack)
     }
@@ -188,6 +224,7 @@ final class KeyboardViewController: UIInputViewController {
             keyboardRowsStack.addArrangedSubview(rowStack)
             rowStacks.append(rowStack)
         }
+        reloadToneButtons()
     }
 
     private func makeRowSpacer(width: CGFloat) -> UIView {
@@ -475,6 +512,42 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    @objc private func handleSuggestionSwipe(_ gesture: UISwipeGestureRecognizer) {
+        switch gesture.direction {
+        case .left:
+            showNextSuggestionFromCarousel()
+        case .right:
+            showPreviousSuggestionFromCarousel()
+        default:
+            break
+        }
+    }
+
+    private func reloadToneButtons() {
+        toneStack.arrangedSubviews.forEach {
+            toneStack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+
+        for tone in KeyboardSettings.quickToneOptions {
+            let button = UIButton(type: .system)
+            button.setTitle(tone.displayName, for: .normal)
+            button.titleLabel?.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+            button.layer.cornerRadius = 8
+            button.layer.borderWidth = 0.5
+            button.layer.borderColor = UIColor.systemGray4.cgColor
+            let isSelected = tone.id == selectedToneID
+            button.backgroundColor = isSelected ? UIColor.white : UIColor.white.withAlphaComponent(0.72)
+            button.setTitleColor(isSelected ? .label : .secondaryLabel, for: .normal)
+            button.addAction(UIAction { [weak self] _ in
+                self?.selectedToneID = tone.id
+                self?.suggestions = []
+                self?.scheduleSuggestionsIfNeeded(force: true)
+            }, for: .touchUpInside)
+            toneStack.addArrangedSubview(button)
+        }
+    }
+
     private func reloadStatusMessage() {
         let message = statusMessage?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let shouldShow = message.isEmpty == false
@@ -496,6 +569,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func refreshSuggestionBar() {
         if hasFullAccess == false {
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingOpenAccess.localizedDescription
             return
@@ -503,12 +577,14 @@ final class KeyboardViewController: UIInputViewController {
 
         let settings = settingsStore.load()
         if settings.apiKey.isEmpty {
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingAPIKey.localizedDescription
             return
         }
 
         if meaningfulContext(from: textDocumentProxy.documentContextBeforeInput) == nil {
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingContext.localizedDescription
             return
@@ -617,23 +693,37 @@ final class KeyboardViewController: UIInputViewController {
 
     private func scheduleSuggestionsIfNeeded(force: Bool = false) {
         guard hasFullAccess else {
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingOpenAccess.localizedDescription
             return
         }
 
-        let settings = settingsStore.load()
+        var settings = settingsStore.load()
         guard settings.apiKey.isEmpty == false else {
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingAPIKey.localizedDescription
             return
         }
 
+        if let tone = KeyboardSettings.quickToneOptions.first(where: { $0.id == selectedToneID }),
+           tone.id != "auto" {
+            let baseTone = settings.optionalTone.trimmingCharacters(in: .whitespacesAndNewlines)
+            settings.optionalTone = baseTone.isEmpty ? tone.promptHint : "\(baseTone) \(tone.promptHint)"
+        }
+
         guard let context = meaningfulContext(from: textDocumentProxy.documentContextBeforeInput) else {
             lastObservedContext = ""
+            resetSuggestionCarousel()
             suggestions = []
             statusMessage = SuggestionError.missingContext.localizedDescription
             return
+        }
+
+        if context != currentSuggestionContext {
+            resetSuggestionCarousel()
+            currentSuggestionContext = context
         }
 
         if force == false, context == lastObservedContext {
@@ -642,7 +732,7 @@ final class KeyboardViewController: UIInputViewController {
         lastObservedContext = context
 
         if let cached = suggestionsCache[context] {
-            suggestions = cached
+            applyInitialSuggestionResults(cached, for: context, settings: settings)
             statusMessage = nil
             return
         }
@@ -675,13 +765,16 @@ final class KeyboardViewController: UIInputViewController {
             guard let self else { return }
 
             do {
-                let results = try await client.fetchSuggestions(typedContext: context, settings: settings)
+                let results = try await client.fetchSuggestions(
+                    typedContext: context,
+                    settings: settings,
+                    excludedSuggestions: self.suggestionHistory
+                )
                 guard Task.isCancelled == false else { return }
 
                 await MainActor.run {
-                    self.suggestionsCache[context] = results
                     if self.meaningfulContext(from: self.textDocumentProxy.documentContextBeforeInput) == context {
-                        self.suggestions = results
+                        self.applyInitialSuggestionResults(results, for: context, settings: settings)
                         self.statusMessage = nil
                     }
                 }
@@ -703,6 +796,105 @@ final class KeyboardViewController: UIInputViewController {
                 }
             }
         }
+    }
+
+    private func applyInitialSuggestionResults(_ results: [String], for context: String, settings: KeyboardSettings) {
+        guard let first = results.first else { return }
+        currentSuggestionContext = context
+        suggestionHistory = [first]
+        currentSuggestionIndex = 0
+        prefetchedSuggestion = nil
+        suggestions = [first]
+        suggestionsCache[context] = [first]
+        prefetchNextSuggestion(for: context, settings: settings)
+    }
+
+    private func prefetchNextSuggestion(for context: String, settings: KeyboardSettings) {
+        guard currentSuggestionContext == context else { return }
+        guard prefetchedSuggestion == nil else { return }
+
+        prefetchTask?.cancel()
+        let exclusions = suggestionHistory
+
+        prefetchTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let results = try await client.fetchSuggestions(
+                    typedContext: context,
+                    settings: settings,
+                    excludedSuggestions: exclusions
+                )
+                guard Task.isCancelled == false else { return }
+                guard let next = results.first else { return }
+
+                await MainActor.run {
+                    guard self.currentSuggestionContext == context else { return }
+                    guard self.suggestionHistory.contains(next) == false else { return }
+                    self.prefetchedSuggestion = next
+                    if self.pendingAdvanceToPrefetch {
+                        self.pendingAdvanceToPrefetch = false
+                        self.showNextSuggestionFromCarousel()
+                    }
+                }
+            } catch {
+                guard Task.isCancelled == false else { return }
+            }
+        }
+    }
+
+    private func showNextSuggestionFromCarousel() {
+        guard currentSuggestionContext.isEmpty == false else { return }
+
+        if currentSuggestionIndex + 1 < suggestionHistory.count {
+            currentSuggestionIndex += 1
+            suggestions = [suggestionHistory[currentSuggestionIndex]]
+            statusMessage = nil
+            return
+        }
+
+        if let prefetchedSuggestion {
+            suggestionHistory.append(prefetchedSuggestion)
+            currentSuggestionIndex = suggestionHistory.count - 1
+            suggestions = [prefetchedSuggestion]
+            self.prefetchedSuggestion = nil
+            statusMessage = nil
+
+            var settings = settingsStore.load()
+            if let tone = KeyboardSettings.quickToneOptions.first(where: { $0.id == selectedToneID }),
+               tone.id != "auto" {
+                let baseTone = settings.optionalTone.trimmingCharacters(in: .whitespacesAndNewlines)
+                settings.optionalTone = baseTone.isEmpty ? tone.promptHint : "\(baseTone) \(tone.promptHint)"
+            }
+            prefetchNextSuggestion(for: currentSuggestionContext, settings: settings)
+            return
+        }
+
+        statusMessage = "Loading another option…"
+        pendingAdvanceToPrefetch = true
+        var settings = settingsStore.load()
+        if let tone = KeyboardSettings.quickToneOptions.first(where: { $0.id == selectedToneID }),
+           tone.id != "auto" {
+            let baseTone = settings.optionalTone.trimmingCharacters(in: .whitespacesAndNewlines)
+            settings.optionalTone = baseTone.isEmpty ? tone.promptHint : "\(baseTone) \(tone.promptHint)"
+        }
+        prefetchNextSuggestion(for: currentSuggestionContext, settings: settings)
+    }
+
+    private func showPreviousSuggestionFromCarousel() {
+        guard currentSuggestionIndex > 0 else { return }
+        currentSuggestionIndex -= 1
+        suggestions = [suggestionHistory[currentSuggestionIndex]]
+        statusMessage = nil
+    }
+
+    private func resetSuggestionCarousel() {
+        prefetchTask?.cancel()
+        prefetchTask = nil
+        currentSuggestionContext = ""
+        suggestionHistory = []
+        currentSuggestionIndex = 0
+        prefetchedSuggestion = nil
+        pendingAdvanceToPrefetch = false
     }
 
     private func meaningfulContext(from rawContext: String?) -> String? {

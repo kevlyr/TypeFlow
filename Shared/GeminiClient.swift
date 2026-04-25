@@ -9,7 +9,8 @@ final class GeminiClient {
 
     func fetchSuggestions(
         typedContext: String,
-        settings: KeyboardSettings
+        settings: KeyboardSettings,
+        excludedSuggestions: [String] = []
     ) async throws -> [String] {
         guard !settings.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw SuggestionError.missingAPIKey
@@ -21,7 +22,8 @@ final class GeminiClient {
 
         let prompt = buildPrompt(
             typedContext: typedContext,
-            optionalTone: settings.optionalTone.trimmingCharacters(in: .whitespacesAndNewlines)
+            optionalTone: settings.optionalTone.trimmingCharacters(in: .whitespacesAndNewlines),
+            excludedSuggestions: excludedSuggestions
         )
 
         var components = URLComponents(string: "https://generativelanguage.googleapis.com/v1beta/models/\(modelName):generateContent")
@@ -33,7 +35,8 @@ final class GeminiClient {
 
         let data = try await sendGenerateContentRequest(
             url: url,
-            prompt: prompt
+            prompt: prompt,
+            settings: settings
         )
 
         let envelope: GenerateContentResponse
@@ -56,10 +59,22 @@ final class GeminiClient {
         return suggestions
     }
 
-    private func buildPrompt(typedContext: String, optionalTone: String) -> String {
-        """
-        Complete the user's message with exactly one short, directly insertable next phrase or sentence.
+    private func buildPrompt(typedContext: String, optionalTone: String, excludedSuggestions: [String]) -> String {
+        let lengthGuidance = Self.lengthGuidance(for: typedContext)
+        let exclusionsBlock: String
+        if excludedSuggestions.isEmpty {
+            exclusionsBlock = "Avoid repeating the user's recent wording."
+        } else {
+            let items = excludedSuggestions.prefix(8).map { "- \($0)" }.joined(separator: "\n")
+            exclusionsBlock = """
+            Do not return any suggestion that is the same as or very close to these already shown suggestions:
+            \(items)
+            """
+        }
+        return """
+        Complete the user's message with exactly one directly insertable next phrase, sentence, or sentences. Infer tone and intent.
         Output plain text only.
+        First person POV only.
         No labels.
         No markdown.
         No explanations.
@@ -70,20 +85,24 @@ final class GeminiClient {
         Do not repeat words already typed.
         Do not restate the last phrase.
         Do not start with ellipses.
+        Length guidance: \(lengthGuidance.description)
+        Length guidance is not strict; make as long or short as you reasonably can to provide a good suggestion.
+        Never be longer than about 1 short paragraph or \(lengthGuidance.maxCharacters) characters.
+        \(exclusionsBlock)
 
         User message: \(typedContext)
         Tone: \(optionalTone.isEmpty ? "auto" : optionalTone)
         """
     }
 
-    private func sendGenerateContentRequest(url: URL, prompt: String) async throws -> Data {
+    private func sendGenerateContentRequest(url: URL, prompt: String, settings: KeyboardSettings) async throws -> Data {
         let primaryRequest = GenerateContentRequest(
             contents: [
                 .init(role: "user", parts: [.init(text: prompt)])
             ],
             generationConfig: .init(
-                temperature: 0.6,
-                maxOutputTokens: 96,
+                temperature: settings.temperature,
+                maxOutputTokens: 320,
                 thinkingConfig: .init(thinkingLevel: "minimal")
             )
         )
@@ -93,8 +112,8 @@ final class GeminiClient {
                 .init(role: "user", parts: [.init(text: prompt)])
             ],
             generationConfig: .init(
-                temperature: 0.6,
-                maxOutputTokens: 96,
+                temperature: settings.temperature,
+                maxOutputTokens: 320,
                 thinkingConfig: nil
             )
         )
@@ -221,6 +240,7 @@ final class GeminiClient {
     }
 
     private static func cleanContinuation(_ suggestion: String, typedContext: String) -> String {
+        let lengthGuidance = lengthGuidance(for: typedContext)
         var cleaned = suggestion.trimmingCharacters(in: .whitespacesAndNewlines)
 
         while cleaned.hasPrefix(".") || cleaned.hasPrefix(",") || cleaned.hasPrefix(":") || cleaned.hasPrefix(";") {
@@ -247,7 +267,7 @@ final class GeminiClient {
             cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
-        return cleaned
+        return clampSuggestion(cleaned, maxCharacters: lengthGuidance.maxCharacters)
     }
 
     private static func tokenize(_ text: String) -> [String] {
@@ -258,6 +278,39 @@ final class GeminiClient {
         word
             .lowercased()
             .trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+    }
+
+    private static func clampSuggestion(_ text: String, maxCharacters: Int) -> String {
+        guard text.count > maxCharacters else {
+            return text
+        }
+
+        let prefix = String(text.prefix(maxCharacters))
+        if let lastSpace = prefix.lastIndex(of: " ") {
+            return String(prefix[..<lastSpace]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        return prefix.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func lengthGuidance(for typedContext: String) -> SuggestionLengthGuidance {
+        let length = typedContext.count
+
+        switch length {
+        case ..<30:
+            return .init(description: "Usually keep it brief.", maxCharacters: 36)
+        case ..<80:
+            return .init(description: "Usually keep it short, but finish a natural thought if needed.", maxCharacters: 56)
+        case ..<160:
+            return .init(description: "You can be fuller when the continuation is obvious.", maxCharacters: 220)
+        default:
+            return .init(description: "Adapt intelligently to the draft; a short paragraph is okay only when clearly warranted.", maxCharacters: 420)
+        }
+    }
+
+    private struct SuggestionLengthGuidance {
+        let description: String
+        let maxCharacters: Int
     }
 
     private static func parseErrorMessage(from data: Data) -> String? {
