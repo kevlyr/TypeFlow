@@ -1,0 +1,484 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		21412B84011FCFD7ADA98305 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FEE0E9E830A18DC235CE3A8 /* Foundation.framework */; };
+		39421D30CEACEEBDB6D0055D /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DEDAC0A65719AB53C7D54F /* AppConfig.swift */; };
+		4F4420CA2BFD788D77D52C7A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC5B5AE72D8205B06EB795F5 /* SettingsView.swift */; };
+		5A12C66343DC59E512C2CDA6 /* TypeFlowKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 82A67B5F1B169B9CEA011450 /* TypeFlowKeyboard.appex */; };
+		64DA93DCF212EC4814BC79CC /* GeminiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625DFCBF980BB10BB47F3045 /* GeminiClient.swift */; };
+		6CB1FB0D3FEC6AD24468FE2F /* SuggestionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FC3ADF4CFD5E781A7311B2 /* SuggestionModels.swift */; };
+		6E436570870EDFB51D52FFF3 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DEDAC0A65719AB53C7D54F /* AppConfig.swift */; };
+		AF94ABE394AA63CD3F0EFD7B /* GeminiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625DFCBF980BB10BB47F3045 /* GeminiClient.swift */; };
+		AFAE7C597A9BF75DB099E539 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FEE0E9E830A18DC235CE3A8 /* Foundation.framework */; };
+		E330683CFAC5AC6CAA7CC952 /* SuggestionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FC3ADF4CFD5E781A7311B2 /* SuggestionModels.swift */; };
+		E37725495DFCD98404864D31 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5200418EFBBD3632BA15A0F7 /* KeyboardViewController.swift */; };
+		EA2C089D1D1922D23FE2FE83 /* TypeFlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5944C5D2B3196D6B0DE172 /* TypeFlowApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A258CA29AB7803F3099DC9C3 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A12C66343DC59E512C2CDA6 /* TypeFlowKeyboard.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4FEE0E9E830A18DC235CE3A8 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		5200418EFBBD3632BA15A0F7 /* KeyboardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		625DFCBF980BB10BB47F3045 /* GeminiClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeminiClient.swift; sourceTree = "<group>"; };
+		6B5944C5D2B3196D6B0DE172 /* TypeFlowApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TypeFlowApp.swift; sourceTree = "<group>"; };
+		82A67B5F1B169B9CEA011450 /* TypeFlowKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TypeFlowKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC7A26557A40076C621AF9F3 /* TypeFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TypeFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC5B5AE72D8205B06EB795F5 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D1DEDAC0A65719AB53C7D54F /* AppConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		F3FC3ADF4CFD5E781A7311B2 /* SuggestionModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SuggestionModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A0226810FFC250866DF3F27C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21412B84011FCFD7ADA98305 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB086EB4F660DBFC955F5921 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFAE7C597A9BF75DB099E539 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4924A8BACBEF854C68018BBF /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D1DEDAC0A65719AB53C7D54F /* AppConfig.swift */,
+				F3FC3ADF4CFD5E781A7311B2 /* SuggestionModels.swift */,
+				625DFCBF980BB10BB47F3045 /* GeminiClient.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		53EDEF66FE102E1A81B01CBC /* TypeFlowApp */ = {
+			isa = PBXGroup;
+			children = (
+				6B5944C5D2B3196D6B0DE172 /* TypeFlowApp.swift */,
+				BC5B5AE72D8205B06EB795F5 /* SettingsView.swift */,
+			);
+			path = TypeFlowApp;
+			sourceTree = "<group>";
+		};
+		599CF2CD14E342B45790EC7A = {
+			isa = PBXGroup;
+			children = (
+				BD358C0658AD232C1649EB77 /* Products */,
+				A63D159F9AF05D924DBEC93B /* Frameworks */,
+				53EDEF66FE102E1A81B01CBC /* TypeFlowApp */,
+				8C6033D3BB4123E37259EF84 /* TypeFlowKeyboard */,
+				4924A8BACBEF854C68018BBF /* Shared */,
+			);
+			sourceTree = "<group>";
+		};
+		6EA0FCE4847A1618F05A28D8 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				4FEE0E9E830A18DC235CE3A8 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		8C6033D3BB4123E37259EF84 /* TypeFlowKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				5200418EFBBD3632BA15A0F7 /* KeyboardViewController.swift */,
+			);
+			path = TypeFlowKeyboard;
+			sourceTree = "<group>";
+		};
+		A63D159F9AF05D924DBEC93B /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6EA0FCE4847A1618F05A28D8 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BD358C0658AD232C1649EB77 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AC7A26557A40076C621AF9F3 /* TypeFlow.app */,
+				82A67B5F1B169B9CEA011450 /* TypeFlowKeyboard.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BAAA2DCC6AFBAE3F155C1A5D /* TypeFlowKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3345153F361DD2E040B33895 /* Build configuration list for PBXNativeTarget "TypeFlowKeyboard" */;
+			buildPhases = (
+				F544B8324A8DC417CF8249BF /* Sources */,
+				AB086EB4F660DBFC955F5921 /* Frameworks */,
+				A378EF00F406C66F8C00DC4B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TypeFlowKeyboard;
+			productName = TypeFlowKeyboard;
+			productReference = 82A67B5F1B169B9CEA011450 /* TypeFlowKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BF6E812A306EABDA0B773434 /* TypeFlow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1E951AF45B1A41A0FFE1F1D6 /* Build configuration list for PBXNativeTarget "TypeFlow" */;
+			buildPhases = (
+				8BD22DA46AA744F9C0537D4C /* Sources */,
+				A0226810FFC250866DF3F27C /* Frameworks */,
+				3B33DE5EEE646023FA50D175 /* Resources */,
+				A258CA29AB7803F3099DC9C3 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TypeFlow;
+			productName = TypeFlow;
+			productReference = AC7A26557A40076C621AF9F3 /* TypeFlow.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B44364A1DC7DCE8D637AA865 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					BAAA2DCC6AFBAE3F155C1A5D = {
+						DevelopmentTeam = P25VWQBSVY;
+					};
+					BF6E812A306EABDA0B773434 = {
+						DevelopmentTeam = P25VWQBSVY;
+					};
+				};
+			};
+			buildConfigurationList = D5CEB8F641E07D43EF800CE7 /* Build configuration list for PBXProject "TypeFlow" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 599CF2CD14E342B45790EC7A;
+			productRefGroup = BD358C0658AD232C1649EB77 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BF6E812A306EABDA0B773434 /* TypeFlow */,
+				BAAA2DCC6AFBAE3F155C1A5D /* TypeFlowKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3B33DE5EEE646023FA50D175 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A378EF00F406C66F8C00DC4B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8BD22DA46AA744F9C0537D4C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA2C089D1D1922D23FE2FE83 /* TypeFlowApp.swift in Sources */,
+				4F4420CA2BFD788D77D52C7A /* SettingsView.swift in Sources */,
+				39421D30CEACEEBDB6D0055D /* AppConfig.swift in Sources */,
+				6CB1FB0D3FEC6AD24468FE2F /* SuggestionModels.swift in Sources */,
+				64DA93DCF212EC4814BC79CC /* GeminiClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F544B8324A8DC417CF8249BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E436570870EDFB51D52FFF3 /* AppConfig.swift in Sources */,
+				E330683CFAC5AC6CAA7CC952 /* SuggestionModels.swift in Sources */,
+				AF94ABE394AA63CD3F0EFD7B /* GeminiClient.swift in Sources */,
+				E37725495DFCD98404864D31 /* KeyboardViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3E7CD10AF35F4DB386190DDD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TypeFlowApp/TypeFlowApp.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P25VWQBSVY;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TypeFlowApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevinluo.typeflow;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8701A0936E498DF350581EC8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TypeFlowApp/TypeFlowApp.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P25VWQBSVY;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TypeFlowApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevinluo.typeflow;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8FF50B48BEEAD6911EA682F9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A35712E8B071A7DFFE6FF204 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TypeFlowKeyboard/TypeFlowKeyboard.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P25VWQBSVY;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TypeFlowKeyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevinluo.typeflow.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BDFA2145E1C466F4D26AF60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TypeFlowKeyboard/TypeFlowKeyboard.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P25VWQBSVY;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TypeFlowKeyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kevinluo.typeflow.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		EF34BAF1429728CAA225E5FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1E951AF45B1A41A0FFE1F1D6 /* Build configuration list for PBXNativeTarget "TypeFlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E7CD10AF35F4DB386190DDD /* Release */,
+				8701A0936E498DF350581EC8 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3345153F361DD2E040B33895 /* Build configuration list for PBXNativeTarget "TypeFlowKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BDFA2145E1C466F4D26AF60C /* Release */,
+				A35712E8B071A7DFFE6FF204 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D5CEB8F641E07D43EF800CE7 /* Build configuration list for PBXProject "TypeFlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8FF50B48BEEAD6911EA682F9 /* Debug */,
+				EF34BAF1429728CAA225E5FF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B44364A1DC7DCE8D637AA865 /* Project object */;
+}
