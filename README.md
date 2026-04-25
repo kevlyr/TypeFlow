@@ -1,4 +1,4 @@
-# typeflow
+# TypeFlow
 
 Minimal iOS MVP for a Gemini-powered writing keyboard with a containing app for local configuration.
 
