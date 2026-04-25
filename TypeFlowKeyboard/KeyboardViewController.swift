@@ -7,6 +7,13 @@ final class KeyboardViewController: UIInputViewController {
         case symbols
     }
 
+    private struct KeyboardRowLayout {
+        let leadingInset: CGFloat
+        let trailingInset: CGFloat
+        let keyWidths: [CGFloat]
+        let height: CGFloat
+    }
+
     private struct KeySpec {
         let id: String
         let title: String?
@@ -43,6 +50,7 @@ final class KeyboardViewController: UIInputViewController {
     private var rowStacks: [UIStackView] = []
     private var currentMode: KeyboardMode = .letters
     private var isShiftEnabled = true
+    private var lastRenderedWidth: CGFloat = 0
 
     private var suggestions: [String] = [] {
         didSet { reloadSuggestions() }
@@ -57,6 +65,9 @@ final class KeyboardViewController: UIInputViewController {
     private var suggestionsCache: [String: [String]] = [:]
     private var lastRequestedContext = ""
     private var lastObservedContext = ""
+    private var deleteRepeatTimer: Timer?
+    private var deleteHoldStartTime: Date?
+    private weak var deleteButton: UIButton?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -76,8 +87,17 @@ final class KeyboardViewController: UIInputViewController {
         scheduleSuggestionsIfNeeded()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let width = view.bounds.width.rounded(.down)
+        if abs(width - lastRenderedWidth) > 1 {
+            lastRenderedWidth = width
+            renderKeyboard()
+        }
+    }
+
     private func setupLayout() {
-        view.backgroundColor = UIColor(red: 0.82, green: 0.84, blue: 0.88, alpha: 1.0)
+        view.backgroundColor = UIColor(red: 0.81, green: 0.84, blue: 0.89, alpha: 1.0)
 
         rootStack.axis = .vertical
         rootStack.spacing = 8
@@ -91,8 +111,8 @@ final class KeyboardViewController: UIInputViewController {
             rootStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -6)
         ])
 
-        suggestionContainer.backgroundColor = .white
-        suggestionContainer.layer.cornerRadius = 10
+        suggestionContainer.backgroundColor = UIColor(white: 1.0, alpha: 0.95)
+        suggestionContainer.layer.cornerRadius = 12
         suggestionContainer.layer.borderWidth = 0.5
         suggestionContainer.layer.borderColor = UIColor.systemGray4.cgColor
         suggestionContainer.heightAnchor.constraint(equalToConstant: 38).isActive = true
@@ -111,7 +131,7 @@ final class KeyboardViewController: UIInputViewController {
         ])
 
         statusContainer.backgroundColor = UIColor.white.withAlphaComponent(0.92)
-        statusContainer.layer.cornerRadius = 10
+        statusContainer.layer.cornerRadius = 12
         statusContainer.isHidden = true
 
         statusLabel.font = UIFont.systemFont(ofSize: 13)
@@ -142,29 +162,163 @@ final class KeyboardViewController: UIInputViewController {
         }
         rowStacks.removeAll()
 
-        for row in keyRows(for: currentMode) {
+        let layout = makeKeyboardLayout(for: currentMode)
+
+        for (index, row) in keyRows(for: currentMode).enumerated() {
+            let rowLayout = layout[index]
             let rowStack = UIStackView()
             rowStack.axis = .horizontal
             rowStack.spacing = 6
             rowStack.alignment = .fill
             rowStack.distribution = .fill
 
-            for key in row {
+            let leadingSpacer = makeRowSpacer(width: rowLayout.leadingInset)
+            rowStack.addArrangedSubview(leadingSpacer)
+
+            for (keyIndex, key) in row.enumerated() {
                 let button = makeKeyButton(for: key)
                 rowStack.addArrangedSubview(button)
-
-                if let multiplier = key.widthMultiplier {
-                    button.widthAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: multiplier).isActive = true
-                }
-
-                if let fixedWidth = key.fixedWidth {
-                    button.widthAnchor.constraint(equalToConstant: fixedWidth).isActive = true
-                }
+                button.widthAnchor.constraint(equalToConstant: rowLayout.keyWidths[keyIndex]).isActive = true
             }
 
-            rowStack.heightAnchor.constraint(equalToConstant: 42).isActive = true
+            let trailingSpacer = makeRowSpacer(width: rowLayout.trailingInset)
+            rowStack.addArrangedSubview(trailingSpacer)
+
+            rowStack.heightAnchor.constraint(equalToConstant: rowLayout.height).isActive = true
             keyboardRowsStack.addArrangedSubview(rowStack)
             rowStacks.append(rowStack)
+        }
+    }
+
+    private func makeRowSpacer(width: CGFloat) -> UIView {
+        let spacer = UIView()
+        spacer.translatesAutoresizingMaskIntoConstraints = false
+        spacer.widthAnchor.constraint(equalToConstant: width).isActive = true
+        return spacer
+    }
+
+    private func makeKeyboardLayout(for mode: KeyboardMode) -> [KeyboardRowLayout] {
+        let totalWidth = max(320, view.bounds.width - 12)
+        let gap: CGFloat = 6
+        let rowHeight: CGFloat = 48
+
+        let topKeyWidth = floor((totalWidth - gap * 9) / 10)
+
+        switch mode {
+        case .letters:
+            let row1 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: Array(repeating: topKeyWidth, count: 10),
+                height: rowHeight
+            )
+
+            let row2Inset = floor((totalWidth - (topKeyWidth * 9 + gap * 8)) / 2)
+            let row2 = KeyboardRowLayout(
+                leadingInset: row2Inset,
+                trailingInset: row2Inset,
+                keyWidths: Array(repeating: topKeyWidth, count: 9),
+                height: rowHeight
+            )
+
+            let wideModifier = floor(topKeyWidth * 1.42)
+            let row3CoreWidth = wideModifier * 2 + topKeyWidth * 7 + gap * 8
+            let row3Inset = floor(max(0, (totalWidth - row3CoreWidth) / 2))
+            let row3 = KeyboardRowLayout(
+                leadingInset: row3Inset,
+                trailingInset: row3Inset,
+                keyWidths: [wideModifier] + Array(repeating: topKeyWidth, count: 7) + [wideModifier],
+                height: rowHeight
+            )
+
+            let small = floor(topKeyWidth * 1.28)
+            let globe = small
+            let returnKey = floor(topKeyWidth * 1.62)
+            let space = max(120, floor(totalWidth - small - globe - returnKey - gap * 3))
+            let row4 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: [small, globe, space, returnKey],
+                height: rowHeight
+            )
+
+            return [row1, row2, row3, row4]
+
+        case .numbers:
+            let row1 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: Array(repeating: topKeyWidth, count: 10),
+                height: rowHeight
+            )
+
+            let row2 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: Array(repeating: topKeyWidth, count: 10),
+                height: rowHeight
+            )
+
+            let wideModifier = floor(topKeyWidth * 1.42)
+            let row3Width = wideModifier * 2 + topKeyWidth * 5 + gap * 6
+            let row3Inset = floor(max(0, (totalWidth - row3Width) / 2))
+            let row3 = KeyboardRowLayout(
+                leadingInset: row3Inset,
+                trailingInset: row3Inset,
+                keyWidths: [wideModifier] + Array(repeating: topKeyWidth, count: 5) + [wideModifier],
+                height: rowHeight
+            )
+
+            let small = floor(topKeyWidth * 1.28)
+            let globe = small
+            let returnKey = floor(topKeyWidth * 1.62)
+            let space = max(120, floor(totalWidth - small - globe - returnKey - gap * 3))
+            let row4 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: [small, globe, space, returnKey],
+                height: rowHeight
+            )
+
+            return [row1, row2, row3, row4]
+
+        case .symbols:
+            let row1 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: Array(repeating: topKeyWidth, count: 10),
+                height: rowHeight
+            )
+
+            let row2 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: Array(repeating: topKeyWidth, count: 10),
+                height: rowHeight
+            )
+
+            let wideModifier = floor(topKeyWidth * 1.42)
+            let row3Width = wideModifier * 2 + topKeyWidth * 5 + gap * 6
+            let row3Inset = floor(max(0, (totalWidth - row3Width) / 2))
+            let row3 = KeyboardRowLayout(
+                leadingInset: row3Inset,
+                trailingInset: row3Inset,
+                keyWidths: [wideModifier] + Array(repeating: topKeyWidth, count: 5) + [wideModifier],
+                height: rowHeight
+            )
+
+            let small = floor(topKeyWidth * 1.28)
+            let globe = small
+            let returnKey = floor(topKeyWidth * 1.62)
+            let space = max(120, floor(totalWidth - small - globe - returnKey - gap * 3))
+            let row4 = KeyboardRowLayout(
+                leadingInset: 0,
+                trailingInset: 0,
+                keyWidths: [small, globe, space, returnKey],
+                height: rowHeight
+            )
+
+            return [row1, row2, row3, row4]
         }
     }
 
@@ -250,16 +404,19 @@ final class KeyboardViewController: UIInputViewController {
     private func makeKeyButton(for key: KeySpec) -> UIButton {
         let button = UIButton(type: .system)
         button.accessibilityIdentifier = key.id
-        button.backgroundColor = specialKeyIDs.contains(key.id)
-            ? UIColor(red: 0.68, green: 0.71, blue: 0.77, alpha: 1.0)
-            : .white
-        button.layer.cornerRadius = 6
-        button.layer.shadowColor = UIColor.black.withAlphaComponent(0.2).cgColor
+        let isSpecial = specialKeyIDs.contains(key.id)
+        button.backgroundColor = isSpecial
+            ? UIColor(red: 0.70, green: 0.74, blue: 0.80, alpha: 1.0)
+            : UIColor(white: 0.985, alpha: 1.0)
+        button.layer.cornerRadius = 8
+        button.layer.borderWidth = 0.5
+        button.layer.borderColor = UIColor(white: 0.73, alpha: 0.7).cgColor
+        button.layer.shadowColor = UIColor.black.withAlphaComponent(0.10).cgColor
         button.layer.shadowOpacity = 1
         button.layer.shadowOffset = CGSize(width: 0, height: 1)
-        button.layer.shadowRadius = 0
+        button.layer.shadowRadius = 1
         button.setTitleColor(.label, for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 22)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .regular)
 
         if let systemImage = key.systemImage {
             button.setImage(UIImage(systemName: systemImage), for: .normal)
@@ -269,6 +426,15 @@ final class KeyboardViewController: UIInputViewController {
         }
 
         button.addTarget(self, action: #selector(handleKeyPress(_:)), for: .touchUpInside)
+
+        if key.id == "delete" {
+            let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleDeleteLongPress(_:)))
+            longPress.minimumPressDuration = 0.35
+            longPress.cancelsTouchesInView = false
+            button.addGestureRecognizer(longPress)
+            deleteButton = button
+        }
+
         return button
     }
 
@@ -362,8 +528,8 @@ final class KeyboardViewController: UIInputViewController {
                 renderKeyboard()
             }
         case "delete":
-            textDocumentProxy.deleteBackward()
-            scheduleSuggestionsIfNeeded(force: true)
+            guard deleteRepeatTimer == nil else { return }
+            deleteOnce()
         case "space":
             textDocumentProxy.insertText(" ")
             if currentMode == .letters, isShiftEnabled {
@@ -394,6 +560,59 @@ final class KeyboardViewController: UIInputViewController {
             }
             scheduleSuggestionsIfNeeded(force: false)
         }
+    }
+
+    @objc private func handleDeleteLongPress(_ gesture: UILongPressGestureRecognizer) {
+        switch gesture.state {
+        case .began:
+            startDeleteRepeat()
+        case .ended, .cancelled, .failed:
+            stopDeleteRepeat()
+        default:
+            break
+        }
+    }
+
+    private func startDeleteRepeat() {
+        stopDeleteRepeat()
+        deleteHoldStartTime = Date()
+        deleteRepeatTimer = Timer.scheduledTimer(withTimeInterval: 0.09, repeats: true) { [weak self] _ in
+            self?.handleRepeatedDeleteTick()
+        }
+    }
+
+    private func stopDeleteRepeat() {
+        deleteRepeatTimer?.invalidate()
+        deleteRepeatTimer = nil
+        deleteHoldStartTime = nil
+    }
+
+    private func handleRepeatedDeleteTick() {
+        let heldDuration = Date().timeIntervalSince(deleteHoldStartTime ?? Date())
+        if heldDuration > 1.0 {
+            deleteWordChunk()
+        } else {
+            deleteOnce()
+        }
+    }
+
+    private func deleteOnce() {
+        textDocumentProxy.deleteBackward()
+        scheduleSuggestionsIfNeeded(force: true)
+    }
+
+    private func deleteWordChunk() {
+        let context = textDocumentProxy.documentContextBeforeInput ?? ""
+        let trailingWhitespaceCount = context.reversed().prefix { $0.isWhitespace }.count
+        let trimmedContext = String(context.dropLast(trailingWhitespaceCount))
+        let lastTokenCount = trimmedContext.reversed().prefix { !$0.isWhitespace }.count
+        let deleteCount = max(1, trailingWhitespaceCount + max(1, lastTokenCount))
+
+        for _ in 0..<deleteCount {
+            textDocumentProxy.deleteBackward()
+        }
+
+        scheduleSuggestionsIfNeeded(force: true)
     }
 
     private func scheduleSuggestionsIfNeeded(force: Bool = false) {

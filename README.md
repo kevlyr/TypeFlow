@@ -20,5 +20,5 @@ Minimal iOS MVP for a Gemini-powered writing keyboard with a containing app for 
 - Third-party keyboards are unavailable in secure fields, phone-pad fields, and apps that reject custom keyboards.
 - Network access from the keyboard depends on `RequestsOpenAccess = true` and the user enabling `Allow Full Access`.
 - For MVP simplicity, the Gemini API key is stored locally in an App Group `UserDefaults` container shared between the app and keyboard extension. This is convenient for testing but is not the strongest storage option compared with a Keychain-based design.
-- The default model is `gemini-2.5-flash`, but you can change it in the containing app.
+- The default model is `gemma-4-31b-it`, but you can change it in the containing app.
 - Suggestions are fetched automatically after a short debounce instead of on every keystroke, and recent contexts are cached to reduce duplicate Gemini calls.

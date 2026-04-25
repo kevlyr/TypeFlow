@@ -2,6 +2,7 @@ import Foundation
 
 enum AppConfig {
     static let appGroupID = "group.com.kevinluo.typeflow"
+    static let legacyDefaultModelName = "gemini-2.5-flash"
 
     enum Key: String {
         case apiKey
@@ -17,7 +18,7 @@ struct KeyboardSettings {
 
     static let `default` = KeyboardSettings(
         apiKey: "",
-        modelName: "gemini-2.5-flash",
+        modelName: "gemma-4-31b-it",
         optionalTone: ""
     )
 }
@@ -32,9 +33,21 @@ final class SharedSettingsStore {
     }
 
     func load() -> KeyboardSettings {
-        KeyboardSettings(
+        let storedModelName = defaults?.string(forKey: AppConfig.Key.modelName.rawValue)
+        let resolvedModelName: String
+
+        if let storedModelName,
+           storedModelName.isEmpty == false,
+           storedModelName != AppConfig.legacyDefaultModelName {
+            resolvedModelName = storedModelName
+        } else {
+            resolvedModelName = KeyboardSettings.default.modelName
+            defaults?.set(resolvedModelName, forKey: AppConfig.Key.modelName.rawValue)
+        }
+
+        return KeyboardSettings(
             apiKey: defaults?.string(forKey: AppConfig.Key.apiKey.rawValue) ?? "",
-            modelName: defaults?.string(forKey: AppConfig.Key.modelName.rawValue) ?? KeyboardSettings.default.modelName,
+            modelName: resolvedModelName,
             optionalTone: defaults?.string(forKey: AppConfig.Key.optionalTone.rawValue) ?? ""
         )
     }
